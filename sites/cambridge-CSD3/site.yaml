@@ -1,0 +1,15 @@
+schema_version: 1
+id: cambridge-CSD3
+name: Cambridge CSD3
+documentation: https://docs.hpc.cam.ac.uk/
+platforms: [linux-x86_64]
+status: draft
+configuration: config.yaml
+environments: environments.yaml
+validation:
+  last_validated: null
+  details: Not yet tested on CSD3; module availability and runtime need verification.
+notes:
+  - Uses Slurm and Bash; account, partition and resource limits are user/site choices.
+  - The container module defaults to singularity/current, as shown in CSD3 documentation.
+  - Provisioning and readiness checks run where setup is invoked, not automatically on compute nodes.

@@ -1,0 +1,12 @@
+# Configuration import fragment; do not replace an entire MatFlow config with it.
+config:
+  machine: cambridge-CSD3
+  default_shell: bash
+  shells:
+    bash:
+      defaults: {}
+  default_scheduler: slurm
+  schedulers:
+    slurm:
+      defaults: {}
+# Account, partition and job resources must be chosen for the user's allocation.
