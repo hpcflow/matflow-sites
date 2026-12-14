@@ -1,0 +1,16 @@
+- name: damask_env
+  specifiers:
+    version: "3.0.2"
+  setup: |
+    module purge
+    module use --append /mnt/eps01-rds/Fonseca-Lightform/shared/software/modulefiles
+    module load damask/3.0.2
+  executables:
+    - label: damask_grid
+      instances:
+        - parallel_mode:
+          command: DAMASK_grid
+          num_cores: {start: 1, stop: 1, step: 1}
+        - parallel_mode:
+          command: mpirun -n $MATFLOW_RUN_NUM_CORES DAMASK_grid
+          num_cores: {start: 2, stop: 168, step: 1}

@@ -1,0 +1,39 @@
+schema_version: 1
+catalogue: catalogue.yaml
+environments:
+  damask_env:
+    specifiers:
+      site: manchester-CSF3
+      version: 3.0.2
+    prefer:
+    - import
+  matlab_env:
+    specifiers:
+      site: manchester-CSF3
+      version: 6.1.1
+    prefer:
+    - import
+  vpsc_env:
+    specifiers:
+      site: manchester-CSF3
+      version: '8'
+    prefer:
+    - import
+  cipher_env:
+    specifiers:
+      site: manchester-CSF3
+      version: 2026-07
+    prefer:
+    - import
+  openfoam_env:
+    specifiers:
+      site: manchester-CSF3
+      version: 2506_nov2026
+    prefer:
+    - uv
+  dream_3D_env:
+    specifiers:
+      site: manchester-CSF3
+      version: 6.5.171
+    prefer:
+    - uv

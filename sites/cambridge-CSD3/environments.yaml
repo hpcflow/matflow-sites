@@ -1,17 +1,18 @@
 schema_version: 1
-catalogue: builtin://catalogue.yaml
-
-# Software definitions and locks remain in the installed MatFlow catalogue.
+catalogue: catalogue.yaml
 environments:
   python_env:
-    prefer: [uv]
+    prefer:
+    - uv
   damask_env:
     specifiers:
-      version: "3.1.0"
-    prefer: [singularity]
-    setup:
-      - 'module load "<<var:container_module[default=singularity/current]>>"'
+      site: cambridge-CSD3
+      version: 3.1.0
+      build: ib
+    prefer:
+    - import
   damask_parse_env:
     specifiers:
-      version: "3.1.0"
-    prefer: [uv]
+      version: 3.1.0
+    prefer:
+    - uv

@@ -1,0 +1,165 @@
+- name: damask_env
+  doc: DAMASK 3.0.2 grid executable for Manchester CSF3.
+  specifiers:
+    site: manchester-CSF3
+    version: "3.0.2"
+  setup: |
+    module purge
+    module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/damask/3.0.2
+  executables:
+  - label: damask_grid
+    instances:
+    - command: singularity run $DAMASK_grid
+      num_cores: 1
+      parallel_mode: null
+    - command: mpirun singularity run $DAMASK_grid
+      num_cores:
+        start: 2
+        stop: 32
+      parallel_mode: null
+
+- name: matlab_env
+  doc: MATLAB R2021a with MTEX 6.1.1 toolbox
+  specifiers:
+    site: manchester-CSF3
+    version: "6.1.1"
+  setup: |
+    module purge
+    module load apps/binapps/matlab/R2021a
+    module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/mtex/6.1.1
+  executables:
+  - label: run_mtex
+    instances:
+    - command: |
+          matlab -softwareopengl -singleCompThread -batch "addpath('<<script_dir>>'); <<script_name_no_ext>> <<args>>"
+      num_cores: 1
+      parallel_mode: null
+  - label: compile_mtex
+    instances:
+    - command: |
+        mcc -R -singleCompThread -R -softwareopengl -m "<<script_path>>" <<args>> -o matlab_exe ${MTEX_INCLUDE}
+      num_cores: 1
+      parallel_mode: null
+  - label: run_compiled_mtex
+    instances:
+    - command: |
+        export MATLAB_RUNTIME=${MATLAB_HOME} # Set by module file
+        ./run_matlab_exe.sh ${MATLAB_RUNTIME} <<args>>
+      num_cores: 1
+      parallel_mode: null
+
+- name: vpsc_env
+  doc: VPSC 8
+  specifiers:
+    site: manchester-CSF3
+    version: "8"
+  setup: |
+    module purge
+    module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/vpsc/8
+  executables:
+  - label: vpsc8
+    instances:
+    - command: $VPSC
+      num_cores: 1
+      parallel_mode: null
+
+- name: cipher_env
+  doc: CIPHER
+  specifiers:
+    site: manchester-CSF3
+    version: "2026-07"
+  setup: |
+    module load cipher/cipher-2026-07
+  executables:
+  - label: cipher
+    instances:
+    - command: cipher.exe --config cipher_input.yaml
+      num_cores: 1
+      parallel_mode: null
+    - command: mpirun cipher.exe --config cipher_input.yaml
+      num_cores:
+        start: 2
+        stop: 32
+      parallel_mode: null
+
+- name: openfoam_env
+  doc: crystaldymanicsFoam built with OpenFOAM 2506
+  specifiers:
+    site: manchester-CSF3
+    version: "2506_nov2026"
+  setup: |
+    module purge
+    module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/crystaldynamicsFoam/2506_nov2026
+    source $foamDotFile
+    source "<<var:venv_path>>"/bin/activate
+  executables:
+  - label: blockmesh
+    instances:
+    - command: blockMesh
+      num_cores:
+        start: 1
+        stop: 32
+      parallel_mode: null
+  - label: setfields
+    instances:
+    - command: setFields
+      num_cores:
+        start: 1
+        stop: 32
+      parallel_mode: null
+  - label: decomposepar
+    instances:
+    - command: decomposePar
+      num_cores:
+        start: 1
+        stop: 32
+      parallel_mode: null
+  - label: crystaldynamicsfoam
+    instances:
+    - command: crystaldynamicsFoam
+      num_cores: 1
+      parallel_mode: null
+    - command: mpirun crystaldynamicsFoam -parallel
+      num_cores:
+        start: 2
+        stop: 32
+      parallel_mode: null
+  - label: reconstructpar
+    instances:
+    - command: reconstructPar
+      num_cores:
+        start: 1
+        stop: 32
+      parallel_mode: null
+  - label: foamToIPF
+    instances:
+    - command: foamToIPF
+      num_cores:
+        start: 1
+        stop: 32
+      parallel_mode: null
+  - label: python_script
+    instances:
+    - command: python "<<script_path>>" <<args>>
+      num_cores: 1
+      parallel_mode: null
+
+- name: dream_3D_env
+  doc: DREAM3D PipelineRunner
+  specifiers:
+    site: manchester-CSF3
+    version: "6.5.171"
+  setup: |
+    source "<<var:venv_path>>"/bin/activate
+    module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/dream3D/6.5.171
+  executables:
+  - label: dream_3D_runner
+    instances:
+    - command: PipelineRunner
+      num_cores: 1
+      parallel_mode: null
+  - label: python_script
+    instances:
+    - command: python "<<script_path>>" <<args>>
+      num_cores: 1
+      parallel_mode: null

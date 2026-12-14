@@ -2,7 +2,8 @@ schema_version: 1
 id: cambridge-CSD3
 name: Cambridge CSD3
 documentation: https://docs.hpc.cam.ac.uk/
-platforms: [linux-x86_64]
+platforms:
+- linux-x86_64
 status: draft
 configuration: config.yaml
 environments: environments.yaml
@@ -10,6 +11,12 @@ validation:
   last_validated: null
   details: Not yet tested on CSD3; module availability and runtime need verification.
 notes:
-  - Uses Slurm and Bash; account, partition and resource limits are user/site choices.
-  - The container module defaults to singularity/current, as shown in CSD3 documentation.
-  - Provisioning and readiness checks run where setup is invoked, not automatically on compute nodes.
+- Uses Slurm and Bash; account, partition and resource limits are user/site choices.
+- Provisioning and readiness checks run where setup is invoked, not automatically
+  on compute nodes.
+- DAMASK follows the existing cambridge-CSD3-damask environment at matflow-configs
+  commit 5615fdb2d5ea74e82395cac9afec8bdeae9f5774.
+- 'Uses the existing DAMASK 3.1.0 InfiniBand SIF (build: ib), srun/PMIx and UCX_TLS=^posix;
+  supply sif_path.'
+- The profile registers the site-provided SIF command; it does not pull or build the
+  IB image.

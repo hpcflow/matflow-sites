@@ -52,7 +52,13 @@ def export_profile(site: str, output: Path | None = None, root: Path = ROOT) -> 
     profile = {**documents["config"], "provisioning": {"source": "environments.yaml"}}
     sources = {
         filename: hashlib.sha256((directory / filename).read_bytes()).hexdigest()
-        for filename in ("site.yaml", "config.yaml", "environments.yaml", "README.md")
+        for filename in [
+            "site.yaml",
+            "config.yaml",
+            "environments.yaml",
+            "README.md",
+            *documents["assets"],
+        ]
     }
     provenance = {
         "schema_version": 1,
@@ -69,6 +75,8 @@ def export_profile(site: str, output: Path | None = None, root: Path = ROOT) -> 
     (destination / "environments.yaml").write_bytes(
         (directory / "environments.yaml").read_bytes()
     )
+    for filename in documents["assets"]:
+        (destination / filename).write_bytes((directory / filename).read_bytes())
     (destination / "provenance.json").write_text(
         json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n"
     )

@@ -12,7 +12,15 @@
       "const": 1
     },
     "catalogue": {
-      "const": "builtin://catalogue.yaml"
+      "anyOf": [
+        {
+          "const": "builtin://catalogue.yaml"
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.yaml$"
+        }
+      ]
     },
     "environments": {
       "type": "object",

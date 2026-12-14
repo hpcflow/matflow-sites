@@ -11,16 +11,21 @@ older installations and is not changed by this repository.
 sites/<site-id>/
   site.yaml          # Metadata, supported platforms and validation status
   config.yaml        # MatFlow configuration import fragment
-  environments.yaml  # Application catalogue selections and site setup
+  environments.yaml  # Catalogue selections and site setup
+  catalogue.yaml     # Optional site catalogue of existing native interfaces/UV bindings
+  installed-environments.yaml  # Optional native-only import recipes
   README.md          # Access prerequisites, user choices and known limitations
 schema/               # JSON schemas for these files
 tools/                # Offline validation and current-format export
 tests/                # Structural, reference and export checks
 ```
 
-Keep executable implementation classes, software versions' download recipes,
-container digests and dependency locks in MatFlow. This repository selects those
-implementations, adds site module commands and describes scheduler configuration.
+Keep provisioner classes, software download recipes, container digests and
+Python dependency locks in MatFlow. This repository selects those implementations,
+adds site module commands and describes scheduler configuration. A site-local
+catalogue can also bind existing native installations using import recipes, or
+combine native executables with a built-in UV `base_installation`. This supports
+site-provided software without duplicating application Python locks or installers.
 Keep account names, credentials, private download URLs and personal paths local.
 
 ## Validate
@@ -47,18 +52,20 @@ one site to the flat format currently understood by that command:
 
 ```console
 python tools/export_profile.py cambridge-CSD3
-matflow setup cambridge-CSD3 --profile build/cambridge-CSD3/cambridge-CSD3.yaml --root /shared/project/matflow-environments --dry-run
+matflow setup cambridge-CSD3 --profile build/cambridge-CSD3/cambridge-CSD3.yaml --var sif_path /shared/project/damask-3.1.0-ib.sif --root /shared/project/matflow-environments --dry-run
 ```
 
 The installation path is an example; choose your own persistent shared storage.
 The export contains a configuration/provisioning profile, its environment selection
-file and `provenance.json` with source file hashes, Git commit and dirty status.
+file, any referenced site catalogue/native recipes, and `provenance.json` with
+source file hashes, Git commit and dirty status.
 It does not change your MatFlow configuration. Keep that provenance file with the
 setup result. It is not yet automatically embedded by MatFlow.
 
-Only a draft CSD3 profile is supplied initially. Read its README before use. No
-existing Manchester profile has been migrated or silently changed. Application
-remote defaults still point to the old repository. Nothing is published by these
+Draft profiles are available for Cambridge CSD3 and Manchester CSF3. Read each
+site's README before use. CSF3 preserves the scheduler settings from a pinned
+`matflow-configs` commit, with migration details and a source fixture for audit.
+Application remote defaults still point to the old repository. Nothing is published by these
 tools; adding nested discovery and source-commit capture to MatFlow is a separate
 follow-up. Resolve remote profiles to an immutable commit when that integration
 is added, rather than relying on a changing branch for reproducibility.
@@ -77,5 +84,6 @@ the application catalogue's schema version.
 
 Create an empty `matflow-sites` repository on GitHub, then add its remote and push
 this repository's `main` branch. No remote is configured by the local scaffold.
-The Apache 2.0 licence matches the existing `matflow-configs` repository; no legacy
-profiles or repository history are copied here.
+The Apache 2.0 licence matches the existing `matflow-configs` repository. Legacy
+profiles are migrated selectively with provenance; the old repository and its
+history remain unchanged.
