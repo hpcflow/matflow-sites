@@ -29,6 +29,12 @@ def test_export_preserves_configuration_and_relative_selection(repository):
     data = yaml.safe_load(path.read_text())
     assert data["config"]["default_scheduler"] == "slurm"
     assert data["provisioning"] == {"source": "environments.yaml"}
+    assert data["requires"] == ["matflow>=0.6.0a11"]
+    assert data["site_revision"] == {
+        "reference": "local export",
+        "commit": None,
+        "dirty": None,
+    }
     assert (path.parent / "environments.yaml").read_bytes() == (
         repository / "sites/cambridge-CSD3/environments.yaml"
     ).read_bytes()
@@ -63,6 +69,24 @@ def test_validated_status_needs_a_date(repository):
         validate_site(path.parent, repository)
 
 
+@pytest.mark.parametrize(
+    ("requirement", "message"),
+    [
+        ("matflow>=", "Invalid site compatibility requirement"),
+        ("matflow", "must include a version specifier"),
+    ],
+)
+def test_site_compatibility_requirements_are_validated(
+    repository, requirement, message
+):
+    path = repository / "sites/cambridge-CSD3/site.yaml"
+    data = yaml.safe_load(path.read_text())
+    data["requires"] = [requirement]
+    path.write_text(yaml.safe_dump(data))
+    with pytest.raises(ValueError, match=message):
+        validate_site(path.parent, repository)
+
+
 @pytest.mark.parametrize("reference", ["../outside.yaml", "/outside.yaml"])
 def test_metadata_cannot_reference_files_outside_site(repository, reference):
     path = repository / "sites/cambridge-CSD3/site.yaml"
@@ -75,7 +99,9 @@ def test_metadata_cannot_reference_files_outside_site(repository, reference):
 
 def test_cannot_export_into_source_tree(repository):
     with pytest.raises(ValueError, match="preserve source"):
-        export_profile("cambridge-CSD3", repository / "sites/cambridge-CSD3", repository)
+        export_profile(
+            "cambridge-CSD3", repository / "sites/cambridge-CSD3", repository
+        )
 
 
 def test_export_identifiers_cannot_traverse(repository):
@@ -118,7 +144,9 @@ def test_csf3_export_preserves_time_and_invocation(repository):
         profile["config"]["schedulers"]["slurm"]["defaults"]["directives"]["--time"]
         == "30:00"
     )
-    assert profile["invocation"]["match"]["hostname"] == ["login*.csf3.man.alces.network"]
+    assert profile["invocation"]["match"]["hostname"] == [
+        "login*.csf3.man.alces.network"
+    ]
     assert profile["config"]["shells"]["bash"]["defaults"]["executable_args"] == [
         "--login"
     ]
@@ -150,7 +178,9 @@ def test_csf3_native_and_managed_python_interfaces_are_self_contained():
         recipe["name"]: recipe
         for recipe in yaml.safe_load((site / "installed-environments.yaml").read_text())
     }
-    selections = yaml.safe_load((site / "environments.yaml").read_text())["environments"]
+    selections = yaml.safe_load((site / "environments.yaml").read_text())[
+        "environments"
+    ]
     assert set(native) == {"damask_env", "matlab_env", "vpsc_env", "cipher_env"}
     assert native["damask_env"]["specifiers"]["version"] == "3.0.2"
     assert native["damask_env"]["executables"][0]["instances"][1]["command"] == (

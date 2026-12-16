@@ -3,6 +3,13 @@
 Releases use calendar versions, `vYYYY.MM.N`, where `N` counts releases within a
 month from zero. Each entry lists the environment changes per site.
 
+## v2026.12.1
+
+No environment selections changed. Both site metadata files now require
+`matflow>=0.6.0a11`, so setup rejects older MatFlow versions before changing
+configuration or installing environments. The release also carries source
+revision metadata for setup output and exported profiles.
+
 ## v2026.12.0
 
 First release. Both sites are drafts and have not yet been validated on the

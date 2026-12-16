@@ -5,6 +5,8 @@ documentation: https://ri.itservices.manchester.ac.uk/csf3/
 platforms:
 - linux-x86_64
 status: draft
+requires:
+- matflow>=0.6.0a11
 configuration: config.yaml
 environments: environments.yaml
 validation:

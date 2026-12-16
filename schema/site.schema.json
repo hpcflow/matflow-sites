@@ -9,6 +9,7 @@
     "documentation",
     "platforms",
     "status",
+    "requires",
     "configuration",
     "environments",
     "validation"
@@ -54,6 +55,15 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "requires": {
+      "description": "PEP 508 requirements checked before site setup.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
       }
     },
     "validation": {

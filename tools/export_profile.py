@@ -49,7 +49,18 @@ def export_profile(site: str, output: Path | None = None, root: Path = ROOT) -> 
     destination = (output if output is not None else root / "build" / site).resolve()
     if destination.is_relative_to((root / "sites").resolve()):
         raise ValueError("Export outside sites/ to preserve source profiles.")
-    profile = {**documents["config"], "provisioning": {"source": "environments.yaml"}}
+    git = git_provenance(root)
+    commit = git["commit"]
+    profile = {
+        **documents["config"],
+        "provisioning": {"source": "environments.yaml"},
+        "requires": documents["site"].get("requires", []),
+        "site_revision": {
+            "reference": commit or "local export",
+            "commit": commit,
+            "dirty": git["dirty"],
+        },
+    }
     sources = {
         filename: hashlib.sha256((directory / filename).read_bytes()).hexdigest()
         for filename in [
@@ -64,7 +75,7 @@ def export_profile(site: str, output: Path | None = None, root: Path = ROOT) -> 
         "schema_version": 1,
         "site": site,
         "status": documents["site"]["status"],
-        "git": git_provenance(root),
+        "git": git,
         "source_sha256": sources,
     }
     destination.mkdir(parents=True, exist_ok=True)

@@ -124,7 +124,18 @@ Use `poetry run matflow` from that checkout, or run `matflow` directly with the
 Poetry environment active.
 
 `matflow setup SITE` reads the site files from the release of this repository
-pinned by MatFlow. To test local edits instead, install the exporter dependencies
+pinned by MatFlow. MatFlow checks each site's `requires` entries before setup.
+For a GitHub-hosted profile it reports the selected release and resolved commit
+in the setup result.
+To use a different release without upgrading MatFlow, override the profile directory:
+
+```console
+matflow config set site_profiles_dir https://raw.githubusercontent.com/hpcflow/matflow-sites/v2026.12.1/sites
+```
+
+The override applies to `matflow setup`; it does not change `remote_import_dir`.
+To restore MatFlow's pinned release, unset `site_profiles_dir`. To test local edits,
+install the exporter dependencies
 with `python -m pip install -r requirements-dev.txt` from this repository, export
 the site, and pass the resulting profile explicitly:
 
@@ -137,8 +148,9 @@ The installation path is an example; choose your own persistent shared storage.
 The export contains a configuration/provisioning profile, its environment selection
 file, any referenced catalogue/native recipes, and `provenance.json` with
 source file hashes, Git commit and dirty status.
-It does not change your MatFlow configuration. Keep that provenance file with the
-setup result. It is not yet automatically embedded by MatFlow.
+The exported profile carries compatibility requirements and the source commit into
+MatFlow's setup result. Keep `provenance.json` alongside it to retain source hashes
+and dirty status. Exporting does not change your MatFlow configuration.
 
 ## Releases
 
@@ -159,8 +171,9 @@ in MatFlow's `site_profiles_dir`.
 
 ## Add a site
 
-Copy a site directory, choose a stable identifier, update its three YAML files and
-write its prerequisites. Leave `status: draft` and `last_validated: null` until it
+Copy a site directory, choose a stable identifier, update its three YAML files,
+declare compatible MatFlow versions under `requires`, and write its prerequisites.
+Leave `status: draft` and `last_validated: null` until it
 has been exercised on the actual system. Then record the validation date, engine
 and software checks in `validation.details`, and change status to `validated`.
 Run the offline checks and a MatFlow setup dry run using a matching application.
