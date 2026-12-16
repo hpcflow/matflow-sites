@@ -33,6 +33,7 @@ The time directive is represented as a string so it remains `30:00`.
 | `dream_3D_env` | DREAM.3D PipelineRunner 6.5.171 from the existing site module | UV, using MatFlow's `damask-python-3.1.0` scientific/parser base |
 
 `environments.yaml` inherits MatFlow's built-in catalogue and adds these site bindings.
+Setup provisions MatFlow's built-in Python suite alongside them.
 `installed-environments.yaml` contains only the four native-only import recipes.
 For DREAM.3D and OpenFOAM, the UV recipes use the existing site modules and native
 executables alongside managed Python. No manual `venv_path` is needed.
@@ -79,7 +80,7 @@ Choose your actual persistent shared installation root. During development, use
 must use those checkouts. This profile requires the SDK support for UV
 `base_installation` and additional native `executables`; older released SDKs do
 not understand those fields. Remove `--dry-run` when ready to import the
-configuration, register native interfaces and provision the two Python roles.
+configuration, register native interfaces, and provision the managed environments.
 Existing conflicting bindings require an explicit `--replace`.
 
 Only run setup where site policy permits provisioning and environment checks.

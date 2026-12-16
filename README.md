@@ -2,23 +2,24 @@
 
 > [!WARNING]
 > **Work in progress.** The site profiles are drafts and have not been validated
-> on their clusters. They require development MatFlow with HPCFlow's site
-> catalogue overlay support ([`f9f699fd`](https://github.com/hpcflow/hpcflow/commit/f9f699fd2e9ca77292f7ca959f0e801c7ce97f73)
-> or later on the provisioning branch).
+> on their clusters. Use the
+> [MatFlow provisioning branch](https://github.com/hpcflow/matflow/tree/feat/environment-provisioning)
+> with its locked dependencies for site catalogue overlays and Python suite setup.
 
 Authoritative site-specific configuration and environment provisioning selections
 for MatFlow.
 
 | Site | Environments | Setup command | Maintainer |
 | --- | --- | --- | --- |
-| ![Cambridge CSD3 badge](assets/cambridge-csd3.svg)<br>[Cambridge CSD3](sites/cambridge-CSD3/) | <ul><li>Python</li><li>DAMASK parser</li><li>DAMASK (InfiniBand SIF)</li></ul> | `matflow setup cambridge-CSD3 --profile build/cambridge-CSD3/cambridge-CSD3.yaml --var sif_path /path/to/damask.sif --root /shared/project/matflow-environments` | [@aplowman](https://github.com/aplowman) |
-| ![Manchester CSF3 badge](assets/manchester-csf3.svg)<br>[Manchester CSF3](sites/manchester-CSF3/) | <ul><li>OpenFOAM</li><li>DREAM.3D</li><li>DAMASK</li><li>MATLAB/MTEX</li><li>VPSC</li><li>CIPHER</li></ul> | `matflow setup manchester-CSF3 --profile build/manchester-CSF3/manchester-CSF3.yaml --root /shared/project/matflow-environments` | [@aplowman](https://github.com/aplowman) |
+| ![Cambridge CSD3 badge](assets/cambridge-csd3.svg)<br>[Cambridge CSD3](sites/cambridge-CSD3/) | <table><tr><th>Environment</th><th>Version</th></tr><tr><td>Python</td><td>CPython 3.13.18</td></tr><tr><td>scikit-learn</td><td>1.10.0</td></tr><tr><td>Gmsh</td><td>4.15.2</td></tr><tr><td>MOOSE processing</td><td>PyVista 0.49.3</td></tr><tr><td>formable</td><td>0.1.22</td></tr><tr><td>DefDAP</td><td>1.3.1</td></tr><tr><td>DAMASK parser</td><td>DAMASK 3.1.0; damask-parse 0.6.2</td></tr><tr><td>DAMASK</td><td>3.1.0 (InfiniBand SIF)</td></tr></table> | `matflow setup cambridge-CSD3 --profile build/cambridge-CSD3/cambridge-CSD3.yaml --var sif_path /path/to/damask.sif --root /shared/project/matflow-environments` | [@aplowman](https://github.com/aplowman) |
+| ![Manchester CSF3 badge](assets/manchester-csf3.svg)<br>[Manchester CSF3](sites/manchester-CSF3/) | <table><tr><th>Environment</th><th>Version</th></tr><tr><td>Python</td><td>CPython 3.13.18</td></tr><tr><td>scikit-learn</td><td>1.10.0</td></tr><tr><td>Gmsh</td><td>4.15.2</td></tr><tr><td>MOOSE processing</td><td>PyVista 0.49.3</td></tr><tr><td>formable</td><td>0.1.22</td></tr><tr><td>DefDAP</td><td>1.3.1</td></tr><tr><td>DAMASK parser</td><td>DAMASK 3.1.0; damask-parse 0.6.2</td></tr><tr><td>OpenFOAM (crystaldynamicsFoam)</td><td>2506_nov2026</td></tr><tr><td>DREAM.3D</td><td>6.5.171</td></tr><tr><td>DAMASK</td><td>3.0.2</td></tr><tr><td>MATLAB/MTEX</td><td>R2021a / 6.1.1</td></tr><tr><td>VPSC</td><td>8</td></tr><tr><td>CIPHER</td><td>2026-07</td></tr></table> | `matflow setup manchester-CSF3 --profile build/manchester-CSF3/manchester-CSF3.yaml --root /shared/project/matflow-environments` | [@aplowman](https://github.com/aplowman) |
 
 From this repository, first export the chosen site with
 `python tools/export_profile.py SITE`, using the site ID from its setup command.
 Replace the example paths and check the site prerequisites before running setup.
 Add `--dry-run` to preview without changing your MatFlow configuration or
-installing software.
+installing software. Setup includes the built-in Python suite and the site
+selections; site-provided software is registered, not installed.
 
 ## Layout
 
@@ -69,8 +70,15 @@ performs catalogue/version resolution. Cluster validation must be recorded in
 
 ## Use with the current provisioning branch
 
+In a checkout of MatFlow's `feat/environment-provisioning` branch, run
+`poetry install --only main` to install MatFlow and its locked HPCFlow revision.
+Use `poetry run matflow` from that checkout, or run `matflow` directly with the
+Poetry environment active.
+
 The new repository layout is not yet discovered by `matflow setup SITE`. Export
-one site to the flat format currently understood by that command:
+one site to the flat format currently understood by that command. From this
+repository, first install the exporter dependencies with
+`python -m pip install -r requirements-dev.txt`, then run:
 
 ```console
 python tools/export_profile.py cambridge-CSD3

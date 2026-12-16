@@ -35,8 +35,9 @@ When selecting among multiple DAMASK bindings, request the `site`, `version` and
 
 `environments.yaml` binds the site DAMASK SIF through `import`, and selects
 the application's `matflow-python` and `damask-python-3.1.0` UV installations for
-`python_env` and `damask_parse_env`. Python versions and locks remain owned by
-MatFlow. No manual Python environment path is needed.
+`python_env` and `damask_parse_env`. Setup also provisions the rest of MatFlow's
+built-in Python suite. Python versions and locks remain owned by MatFlow. No
+manual Python environment path is needed.
 
 You must supply the existing, suitable InfiniBand SIF path. Registration does not
 build, pull, copy, checksum or runtime-verify that image. A generic downloaded
