@@ -29,6 +29,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "implementations": {
+            "type": "object",
+            "minProperties": 1
+          },
           "specifiers": {
             "type": "object",
             "additionalProperties": {

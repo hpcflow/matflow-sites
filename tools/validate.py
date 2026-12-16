@@ -32,9 +32,7 @@ def validate_site(directory: Path, root: Path = ROOT) -> dict[str, Any]:
     ):
         path = directory / filename
         if path.is_symlink() or not path.resolve().is_relative_to(directory):
-            raise ValueError(
-                f"Site references must stay inside their directory: {path}"
-            )
+            raise ValueError(f"Site references must stay inside their directory: {path}")
         data = load_mapping(path)
         schema = json.loads(
             (root / "schema" / f"{kind}.schema.json").read_text(encoding="utf-8")
@@ -45,59 +43,75 @@ def validate_site(directory: Path, root: Path = ROOT) -> dict[str, Any]:
         documents[kind] = data
     assets: set[str] = set()
     catalogue_reference = documents["environments"]["catalogue"]
+
+    def asset_path(reference: str) -> Path:
+        path = directory / reference
+        if path.is_symlink() or path.resolve().parent != directory:
+            raise ValueError("Site environment assets must stay inside their directory.")
+        if not path.is_file():
+            raise ValueError(f"Missing site environment asset: {path}")
+        assets.add(reference)
+        return path
+
+    def check_schema(value: Any, name: str) -> None:
+        schema = json.loads(
+            (root / "schema" / f"{name}.schema.json").read_text(encoding="utf-8")
+        )
+        jsonschema.Draft202012Validator(schema).validate(value)
+
+    def validate_implementations(definitions: dict[str, Any]) -> None:
+        for name, definition in definitions.items():
+            for method, implementation in definition["implementations"].items():
+                if method == "uv":
+                    labels = [
+                        executable["label"]
+                        for executable in implementation.get("executables", [])
+                    ]
+                    if "python_script" in labels or len(labels) != len(set(labels)):
+                        raise ValueError(
+                            "UV native executable labels must be unique and cannot replace python_script."
+                        )
+                elif method == "import":
+                    reference = implementation["source"]
+                    recipes = yaml.safe_load(
+                        asset_path(reference).read_text(encoding="utf-8")
+                    )
+                    check_schema(recipes, "installed-environments")
+                    matches = [
+                        recipe
+                        for recipe in recipes
+                        if recipe["name"] == name
+                        and recipe["specifiers"] == definition["specifiers"]
+                    ]
+                    if len(matches) != 1:
+                        raise ValueError(
+                            f"Expected one installed environment recipe for {name}."
+                        )
+
+    selections = documents["environments"]["environments"]
     if catalogue_reference != "builtin://catalogue.yaml":
-
-        def asset_path(reference: str) -> Path:
-            path = directory / reference
-            if path.is_symlink() or path.resolve().parent != directory:
-                raise ValueError(
-                    "Site environment assets must stay inside their directory."
-                )
-            if not path.is_file():
-                raise ValueError(f"Missing site environment asset: {path}")
-            assets.add(reference)
-            return path
-
-        def check_schema(value: Any, name: str) -> None:
-            schema = json.loads(
-                (root / "schema" / f"{name}.schema.json").read_text(encoding="utf-8")
-            )
-            jsonschema.Draft202012Validator(schema).validate(value)
-
         catalogue = load_mapping(asset_path(catalogue_reference))
         check_schema(catalogue, "catalogue")
-        for name, selection in documents["environments"]["environments"].items():
+        for name, selection in selections.items():
+            if "implementations" in selection:
+                continue
             definition = catalogue["environments"].get(name)
             if definition is None or definition["specifiers"] != selection.get(
                 "specifiers", {}
             ):
                 raise ValueError(f"Site catalogue has no matching environment: {name}")
-        for name, definition in catalogue["environments"].items():
-            if "uv" in definition["implementations"]:
-                labels = [
-                    executable["label"]
-                    for executable in definition["implementations"]["uv"].get(
-                        "executables", []
-                    )
-                ]
-                if "python_script" in labels or len(labels) != len(set(labels)):
-                    raise ValueError(
-                        "UV native executable labels must be unique and cannot replace python_script."
-                    )
-                continue
-            reference = definition["implementations"]["import"]["source"]
-            recipes = yaml.safe_load(asset_path(reference).read_text(encoding="utf-8"))
-            check_schema(recipes, "installed-environments")
-            matches = [
-                recipe
-                for recipe in recipes
-                if recipe["name"] == name
-                and recipe["specifiers"] == definition["specifiers"]
-            ]
-            if len(matches) != 1:
-                raise ValueError(
-                    f"Expected one installed environment recipe for {name}."
-                )
+        validate_implementations(catalogue["environments"])
+    overlays = {
+        name: {
+            "specifiers": selection.get("specifiers", {}),
+            "implementations": selection["implementations"],
+        }
+        for name, selection in selections.items()
+        if "implementations" in selection
+    }
+    if overlays:
+        check_schema({"schema_version": 1, "environments": overlays}, "catalogue")
+        validate_implementations(overlays)
     documents["assets"] = sorted(assets)
     metadata = documents["site"]
     if metadata["id"] != directory.name:

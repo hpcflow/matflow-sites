@@ -1,5 +1,5 @@
 schema_version: 1
-catalogue: catalogue.yaml
+catalogue: builtin://catalogue.yaml
 environments:
   python_env:
     prefer:
@@ -11,6 +11,9 @@ environments:
       build: ib
     prefer:
     - import
+    implementations:
+      import:
+        source: installed-environments.yaml
   damask_parse_env:
     specifiers:
       version: 3.1.0

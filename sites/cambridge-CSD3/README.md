@@ -39,7 +39,7 @@ When selecting among multiple DAMASK bindings, request the `site`, `version` and
 
 ## Provisioning and inputs
 
-`catalogue.yaml` binds the native DAMASK environment through `import`, and reuses
+`environments.yaml` binds the site DAMASK SIF through `import`, and selects
 the application's `matflow-python` and `damask-python-3.1.0` UV installations for
 `python_env` and `damask_parse_env`. Python versions and locks remain owned by
 MatFlow. No manual Python environment path is needed.

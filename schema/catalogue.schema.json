@@ -101,8 +101,7 @@
                 }
               }
             },
-            "minProperties": 1,
-            "maxProperties": 1
+            "minProperties": 1
           }
         }
       }

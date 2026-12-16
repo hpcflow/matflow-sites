@@ -46,7 +46,7 @@ the old matflow-configs Singularity recipe.
 | `openfoam_env` | crystaldynamicsFoam/OpenFOAM 2506_nov2026 utilities and serial/MPI solver | UV, using MatFlow's `matflow-python` base installation |
 | `dream_3D_env` | DREAM.3D PipelineRunner 6.5.171 from the existing site module | UV, using MatFlow's `damask-python-3.1.0` scientific/parser base |
 
-`environments.yaml` selects these bindings from the site-local `catalogue.yaml`.
+`environments.yaml` inherits MatFlow's built-in catalogue and adds these site bindings.
 `installed-environments.yaml` contains only the four native-only import recipes.
 For DREAM.3D and OpenFOAM, the UV recipes retain the upstream native setup and
 executables, but replace `source "<<var:venv_path>>"/bin/activate` and the generic

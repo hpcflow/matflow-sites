@@ -3,13 +3,10 @@
   specifiers:
     site: manchester-CSF3
     version: 3.0.2
-  setup: 'module purge
-
+  setup: |
+    module purge
     module use --append /mnt/eps01-rds/Fonseca-Lightform/shared/software/modulefiles
-
     module load damask/3.0.2
-
-    '
   executables:
   - label: damask_grid
     instances:
@@ -32,49 +29,41 @@
   specifiers:
     site: manchester-CSF3
     version: 6.1.1
-  setup: 'module purge
-
+  setup: |
+    module purge
     module load apps/binapps/matlab/R2021a
-
     module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/mtex/6.1.1
-
-    '
   executables:
   - label: run_mtex
     instances:
-    - command: 'matlab -softwareopengl -singleCompThread -batch "addpath(''<<script_dir>>'');
-        <<script_name_no_ext>> <<args>>"
-
-        '
+    - command: >
+        matlab -softwareopengl -singleCompThread -batch
+        "addpath('<<script_dir>>'); <<script_name_no_ext>> <<args>>"
       num_cores: 1
       parallel_mode: null
   - label: compile_mtex
     instances:
-    - command: 'mcc -R -singleCompThread -R -softwareopengl -m "<<script_path>>" <<args>>
-        -o matlab_exe ${MTEX_INCLUDE}
-
-        '
+    - command: >
+        mcc -R -singleCompThread -R -softwareopengl -m "<<script_path>>"
+        <<args>> -o matlab_exe ${MTEX_INCLUDE}
       num_cores: 1
       parallel_mode: null
   - label: run_compiled_mtex
     instances:
-    - command: 'export MATLAB_RUNTIME=${MATLAB_HOME} # Set by module file
-
+    - command: |
+        export MATLAB_RUNTIME=${MATLAB_HOME} # Set by module file
         ./run_matlab_exe.sh ${MATLAB_RUNTIME} <<args>>
-
-        '
       num_cores: 1
       parallel_mode: null
 - name: vpsc_env
   doc: VPSC 8
   specifiers:
     site: manchester-CSF3
-    version: '8'
-  setup: 'module purge
-
+    version: |-
+      8
+  setup: |
+    module purge
     module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/vpsc/8
-
-    '
   executables:
   - label: vpsc8
     instances:
@@ -86,9 +75,8 @@
   specifiers:
     site: manchester-CSF3
     version: 2026-07
-  setup: 'module load cipher/cipher-2026-07
-
-    '
+  setup: |
+    module load cipher/cipher-2026-07
   executables:
   - label: cipher
     instances:

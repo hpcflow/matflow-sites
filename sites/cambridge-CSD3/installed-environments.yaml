@@ -2,7 +2,8 @@
   doc: DAMASK 3.1.0 grid executable for Cambridge CSD3.
   specifiers:
     site: cambridge-CSD3
-    version: "3.1.0"
+    version: |-
+      3.1.0
     build: ib
   setup: |
     . /etc/profile.d/modules.sh
@@ -24,7 +25,9 @@
     - label: damask_grid
       instances:
         - parallel_mode:
-          command: srun -v --mpi=pmix --ntasks="$MATFLOW_RUN_NUM_MPI_RANKS" --cpus-per-task=1 singularity exec "$IMG_PATH" DAMASK_grid
+          command: >-
+            srun -v --mpi=pmix --ntasks="$MATFLOW_RUN_NUM_MPI_RANKS" --cpus-per-task=1
+            singularity exec "$IMG_PATH" DAMASK_grid
           num_cores:
             start: 1
             stop: 64

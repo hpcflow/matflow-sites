@@ -11,7 +11,7 @@ older installations and is not changed by this repository.
 sites/<site-id>/
   site.yaml          # Metadata, supported platforms and validation status
   config.yaml        # MatFlow configuration import fragment
-  environments.yaml  # Catalogue selections and site setup
+  environments.yaml  # Built-in catalogue selections and site implementations
   catalogue.yaml     # Optional site catalogue of existing native interfaces/UV bindings
   installed-environments.yaml  # Optional native-only import recipes
   README.md          # Access prerequisites, user choices and known limitations
@@ -22,11 +22,19 @@ tests/                # Structural, reference and export checks
 
 Keep provisioner classes, software download recipes, container digests and
 Python dependency locks in MatFlow. This repository selects those implementations,
-adds site module commands and describes scheduler configuration. A site-local
-catalogue can also bind existing native installations using import recipes, or
+adds site module commands and describes scheduler configuration. Both current sites
+inherit `builtin://catalogue.yaml` and define site-only implementations in
+`environments.yaml`. These can bind native installations using import recipes or
 combine native executables with a built-in UV `base_installation`. This supports
 site-provided software without duplicating application Python locks or installers.
+If `environments.yaml` instead references a site-local catalogue, it replaces the
+built-in catalogue: missing names do not fall back to application definitions.
+An adjacent `catalogue.yaml` is ignored unless referenced. Keep the built-in
+reference when a site should inherit application environments and overlay
+site-specific implementations in `environments.yaml`.
 Keep account names, credentials, private download URLs and personal paths local.
+Use literal YAML blocks (`|`) for multi-line shell scripts and folded blocks
+(`>` or `>-`) to wrap a long single-line command without adding shell line breaks.
 
 ## Validate
 

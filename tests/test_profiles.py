@@ -75,9 +75,7 @@ def test_metadata_cannot_reference_files_outside_site(repository, reference):
 
 def test_cannot_export_into_source_tree(repository):
     with pytest.raises(ValueError, match="preserve source"):
-        export_profile(
-            "cambridge-CSD3", repository / "sites/cambridge-CSD3", repository
-        )
+        export_profile("cambridge-CSD3", repository / "sites/cambridge-CSD3", repository)
 
 
 def test_export_identifiers_cannot_traverse(repository):
@@ -85,7 +83,7 @@ def test_export_identifiers_cannot_traverse(repository):
         export_profile("../outside", root=repository)
 
 
-def test_installation_definitions_do_not_leak_into_site_selections(repository):
+def test_unsupported_site_implementation_is_rejected(repository):
     path = repository / "sites/cambridge-CSD3/environments.yaml"
     data = yaml.safe_load(path.read_text())
     data["environments"]["damask_env"]["implementations"] = {
@@ -128,9 +126,7 @@ def test_csf3_export_preserves_time_and_invocation(repository):
         profile["config"]["schedulers"]["slurm"]["defaults"]["directives"]["--time"]
         == "30:00"
     )
-    assert profile["invocation"]["match"]["hostname"] == [
-        "login*.csf3.man.alces.network"
-    ]
+    assert profile["invocation"]["match"]["hostname"] == ["login*.csf3.man.alces.network"]
     assert profile["config"]["shells"]["bash"]["defaults"]["executable_args"] == [
         "--login"
     ]
@@ -167,7 +163,7 @@ def test_csf3_keeps_native_commands_and_replaces_manual_python():
         recipe["name"]: recipe
         for recipe in yaml.safe_load((site / "installed-environments.yaml").read_text())
     }
-    catalogue = yaml.safe_load((site / "catalogue.yaml").read_text())
+    selections = yaml.safe_load((site / "environments.yaml").read_text())["environments"]
     for recipe in original:
         name = recipe["name"]
         if name == "damask_env":
@@ -175,11 +171,9 @@ def test_csf3_keeps_native_commands_and_replaces_manual_python():
         if name in native:
             assert native[name] == recipe
         else:
-            uv = catalogue["environments"][name]["implementations"]["uv"]
+            uv = selections[name]["implementations"]["uv"]
             assert uv["executables"] == [
-                item
-                for item in recipe["executables"]
-                if item["label"] != "python_script"
+                item for item in recipe["executables"] if item["label"] != "python_script"
             ]
             assert uv["setup"] == [
                 line
@@ -188,23 +182,21 @@ def test_csf3_keeps_native_commands_and_replaces_manual_python():
             ]
             assert "venv_path" not in yaml.safe_dump(uv)
     assert (
-        catalogue["environments"]["dream_3D_env"]["implementations"]["uv"][
-            "base_installation"
-        ]
+        selections["dream_3D_env"]["implementations"]["uv"]["base_installation"]
         == "damask-python-3.1.0"
     )
 
 
-def test_csf3_export_carries_site_catalogue_and_native_recipes(repository):
-    path = export_profile("manchester-CSF3", root=repository)
-    for filename in ("catalogue.yaml", "installed-environments.yaml"):
-        assert (path.parent / filename).read_bytes() == (
-            repository / "sites/manchester-CSF3" / filename
-        ).read_bytes()
+@pytest.mark.parametrize("site", ["cambridge-CSD3", "manchester-CSF3"])
+def test_export_carries_native_recipes_without_copying_catalogue(repository, site):
+    path = export_profile(site, root=repository)
+    filename = "installed-environments.yaml"
+    assert (path.parent / filename).read_bytes() == (
+        repository / "sites" / site / filename
+    ).read_bytes()
+    assert not (path.parent / "catalogue.yaml").exists()
     record = json.loads((path.parent / "provenance.json").read_text())
-    assert {"catalogue.yaml", "installed-environments.yaml"} <= set(
-        record["source_sha256"]
-    )
+    assert filename in record["source_sha256"]
 
 
 def test_missing_native_recipe_is_rejected(repository):
@@ -240,8 +232,8 @@ def test_csd3_damask_preserves_upstream_ib_launch_policy():
     expected = (
         ROOT / "tests/fixtures/matflow-configs/environments/cambridge-CSD3-damask.yaml"
     ).read_bytes()
-    assert (site / "installed-environments.yaml").read_bytes() == expected
     recipe = yaml.safe_load(expected)[0]
+    assert yaml.safe_load((site / "installed-environments.yaml").read_bytes()) == [recipe]
     assert recipe["specifiers"] == {
         "site": "cambridge-CSD3",
         "version": "3.1.0",
@@ -263,13 +255,13 @@ def test_csd3_damask_preserves_upstream_ib_launch_policy():
 
 def test_csd3_python_stacks_stay_managed_by_uv():
     site = ROOT / "sites/cambridge-CSD3"
-    definitions = yaml.safe_load((site / "catalogue.yaml").read_text())["environments"]
-    assert definitions["python_env"]["implementations"]["uv"] == {
-        "base_installation": "matflow-python"
+    manifest = validate_site(site)["environments"]
+    assert manifest["catalogue"] == "builtin://catalogue.yaml"
+    selections = manifest["environments"]
+    assert selections["python_env"] == {"prefer": ["uv"]}
+    assert selections["damask_parse_env"] == {
+        "prefer": ["uv"],
+        "specifiers": {"version": "3.1.0"},
     }
-    assert definitions["damask_parse_env"]["implementations"]["uv"] == {
-        "base_installation": "damask-python-3.1.0"
-    }
-    selections = validate_site(site)["environments"]["environments"]
     assert selections["damask_env"]["prefer"] == ["import"]
     assert selections["damask_env"]["specifiers"]["build"] == "ib"
