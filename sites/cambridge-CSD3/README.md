@@ -44,14 +44,14 @@ build, pull, copy, checksum or runtime-verify that image. A generic downloaded
 Docker image is not assumed compatible with this site's MPI/IB setup. The SIF
 must be readable under the same path from execution nodes.
 
-Export and preview from this repository:
+Preview with MatFlow's provisioning branch:
 
 ```console
-python tools/export_profile.py cambridge-CSD3
-matflow setup cambridge-CSD3 --profile build/cambridge-CSD3/cambridge-CSD3.yaml --var sif_path /shared/project/damask-3.1.0-ib.sif --root /shared/project/matflow-environments --dry-run
+matflow setup cambridge-CSD3 --var sif_path /shared/project/damask-3.1.0-ib.sif --dry-run
 ```
 
-Both shared paths are examples; supply actual allocation-specific paths. Remove
+Supply your actual SIF path. Use `--root` to select a shared installation
+directory if the default is not accessible from compute nodes. Remove
 `--dry-run` when ready to import configuration, register DAMASK and provision its
 Python roles. Development checkouts can be provided with
 `--editable /path/to/matflow --editable /path/to/hpcflow`. This requires the
@@ -63,10 +63,6 @@ rank placement and a small scheduled DAMASK workflow on CSD3. UV verifies Python
 importing the native recipe does not verify Slurm, PMIx, InfiniBand or the image.
 No site commands are run by the repository's offline tests. Record actual cluster
 validation in `site.yaml` before changing its status.
-
-The export includes the native recipe and `provenance.json`.
-Retain that provenance file with setup results. Current MatFlow does not yet
-discover this nested repository layout or automatically embed export provenance.
 
 References: [CSD3 quick start](https://docs.hpc.cam.ac.uk/user-guide/quickstart.html)
 and [CSD3 modules](https://docs.hpc.cam.ac.uk/hpc/user-guide/modules.html).

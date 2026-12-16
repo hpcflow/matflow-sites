@@ -68,14 +68,14 @@ native commands and modulefile paths are site-provided, including shared
 No container image is pulled and no native binary is
 replaced by this profile.
 
-Export and preview using the current provisioning branch:
+Preview with MatFlow's provisioning branch:
 
 ```console
-python tools/export_profile.py manchester-CSF3
-matflow setup manchester-CSF3 --profile build/manchester-CSF3/manchester-CSF3.yaml --root /shared/project/matflow-environments --dry-run
+matflow setup manchester-CSF3 --dry-run
 ```
 
-Choose your actual persistent shared installation root. During development, use
+Use `--root` to select a shared installation directory if the default is not
+accessible from compute nodes. During development, use
 `--editable /path/to/matflow --editable /path/to/hpcflow` when provisioned Python
 must use those checkouts. This profile requires the SDK support for UV
 `base_installation` and additional native `executables`; older released SDKs do
