@@ -123,7 +123,7 @@ In a checkout of MatFlow's `feat/environment-provisioning` branch, run
 Use `poetry run matflow` from that checkout, or run `matflow` directly with the
 Poetry environment active.
 
-`matflow setup SITE` reads the site files from the revision of this repository
+`matflow setup SITE` reads the site files from the release of this repository
 pinned by MatFlow. To test local edits instead, install the exporter dependencies
 with `python -m pip install -r requirements-dev.txt` from this repository, export
 the site, and pass the resulting profile explicitly:
@@ -139,6 +139,23 @@ file, any referenced catalogue/native recipes, and `provenance.json` with
 source file hashes, Git commit and dirty status.
 It does not change your MatFlow configuration. Keep that provenance file with the
 setup result. It is not yet automatically embedded by MatFlow.
+
+## Releases
+
+Releases are tagged with calendar versions, `vYYYY.MM.N`, and listed with their
+environment changes in the [changelog](CHANGELOG.md). Releases are immutable:
+a published tag can't be moved or deleted. Each MatFlow version pins one release,
+so its `matflow setup SITE` always reads the same site files.
+
+To make a release, add a changelog entry, confirm that CI passes on `main`, then
+create the release from that commit:
+
+```console
+gh release create vYYYY.MM.N --target main --title vYYYY.MM.N --notes-file NOTES.md
+```
+
+`NOTES.md` holds that release's changelog entry. Then update the pinned release
+in MatFlow's `site_profiles_dir`.
 
 ## Add a site
 

@@ -1,0 +1,26 @@
+# Changelog
+
+Releases use calendar versions, `vYYYY.MM.N`, where `N` counts releases within a
+month from zero. Each entry lists the environment changes per site.
+
+## v2026.12.0
+
+First release. Both sites are drafts and have not yet been validated on the
+cluster.
+
+Requires MatFlow with site setup support (the `feat/environment-provisioning`
+branch).
+
+### Cambridge CSD3
+
+- Python suite from the built-in catalogue: Python 3.13.18, scikit-learn 1.10.0,
+  Gmsh 4.15.2, MOOSE processing (PyVista 0.49.3), formable 0.1.22, DefDAP 1.3.1
+  and DAMASK parser (DAMASK 3.1.0; damask-parse 0.6.2).
+- DAMASK 3.1.0 from an InfiniBand Singularity image, given with `--var sif_path`.
+
+### Manchester CSF3
+
+- The same built-in Python suite as Cambridge CSD3.
+- Existing installations: OpenFOAM (crystaldynamicsFoam) 2506_nov2026,
+  DREAM.3D 6.5.171, DAMASK 3.0.2, MATLAB/MTEX R2021a / 6.1.1, VPSC 8 and
+  CIPHER 2026-07.
