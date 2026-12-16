@@ -9,18 +9,15 @@ configuration: config.yaml
 environments: environments.yaml
 validation:
   last_validated: null
-  details: Migrated from the existing matflow-configs profile; the new setup and provisioning
-    path has not been tested on CSF3.
+  details: Setup and provisioning have not yet been validated on CSF3.
 notes:
-- Preserves the upstream login-host match, login Bash shell and Slurm configuration.
-- Upstream source is hpcflow/matflow-configs at commit 5615fdb2d5ea74e82395cac9afec8bdeae9f5774.
+- Login-host match is login*.csf3.man.alces.network; Bash starts as a login shell.
+- Slurm is the default scheduler with a 30-minute default time limit.
 - Empty source-reset lists are omitted so importing the profile preserves local source
   customisations.
-- Existing software interfaces are migrated from environments/manchester-CSF3.yaml
-  at the same upstream commit.
 - DREAM.3D and OpenFOAM combine application-owned UV Python stacks with the existing
   site module setup and native commands.
 - Native-only DAMASK, MATLAB/MTEX, VPSC and CIPHER interfaces use the import implementation;
   these are not installations or runtime verifications.
-- DAMASK uses the native LightForm module and explicit MPI core count from wiki commit
-  7be3bb4286ac6d21b10534143a1579cc84b8649c, superseding the older Singularity recipe.
+- DAMASK uses the site module and supports serial execution or MPI runs from 2 to 168
+  cores.

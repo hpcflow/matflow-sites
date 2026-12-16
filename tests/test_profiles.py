@@ -94,29 +94,21 @@ def test_unsupported_site_implementation_is_rejected(repository):
         validate_site(path.parent, repository)
 
 
-def test_csf3_migration_preserves_upstream_scheduler_settings():
-    import hashlib
-
-    source = ROOT / "tests/fixtures/matflow-configs/manchester-CSF3.yaml"
-    assert (
-        hashlib.sha256(source.read_bytes()).hexdigest()
-        == "654ac425bafec42216eb191913129184a22a21d9e26d89363c9ad86be2485ac2"
-    )
-    legacy = yaml.safe_load(source.read_text())
-    # Preserve the YAML 1.2 string instead of YAML 1.1 sexagesimal conversion.
-    raw = yaml.load(source.read_text(), Loader=yaml.BaseLoader)
-    legacy["config"]["schedulers"]["slurm"]["defaults"]["directives"]["--time"] = raw[
-        "config"
-    ]["schedulers"]["slurm"]["defaults"]["directives"]["--time"]
-    for key in (
-        "environment_sources",
-        "task_schema_sources",
-        "command_file_sources",
-        "parameter_sources",
-    ):
-        assert legacy["config"].pop(key) == []
+def test_csf3_scheduler_settings_are_self_contained():
     actual = validate_site(ROOT / "sites/manchester-CSF3")["config"]
-    assert actual == legacy
+    config = actual["config"]
+    assert config["machine"] == "manchester-CSF3"
+    assert config["default_scheduler"] == "slurm"
+    assert config["default_shell"] == "bash"
+    assert config["shells"]["bash"]["defaults"]["executable_args"] == ["--login"]
+    assert config["schedulers"]["slurm"]["defaults"]["directives"]["--time"] == "30:00"
+    assert set(config["schedulers"]["slurm"]["partitions"]) == {
+        "serial",
+        "multicore_small",
+        "multicore",
+        "himem",
+        "hpcpool",
+    }
 
 
 def test_csf3_export_preserves_time_and_invocation(repository):
@@ -152,35 +144,29 @@ def test_csf3_selects_managed_python_for_python_roles():
     )
 
 
-def test_csf3_keeps_native_commands_and_replaces_manual_python():
-    original = yaml.safe_load(
-        (
-            ROOT / "tests/fixtures/matflow-configs/environments/manchester-CSF3.yaml"
-        ).read_text()
-    )
+def test_csf3_native_and_managed_python_interfaces_are_self_contained():
     site = ROOT / "sites/manchester-CSF3"
     native = {
         recipe["name"]: recipe
         for recipe in yaml.safe_load((site / "installed-environments.yaml").read_text())
     }
     selections = yaml.safe_load((site / "environments.yaml").read_text())["environments"]
-    for recipe in original:
-        name = recipe["name"]
-        if name == "damask_env":
-            continue  # DAMASK follows the newer, independently pinned LightForm wiki.
-        if name in native:
-            assert native[name] == recipe
-        else:
-            uv = selections[name]["implementations"]["uv"]
-            assert uv["executables"] == [
-                item for item in recipe["executables"] if item["label"] != "python_script"
-            ]
-            assert uv["setup"] == [
-                line
-                for line in recipe["setup"].splitlines()
-                if "<<var:venv_path>>" not in line
-            ]
-            assert "venv_path" not in yaml.safe_dump(uv)
+    assert set(native) == {"damask_env", "matlab_env", "vpsc_env", "cipher_env"}
+    assert native["damask_env"]["specifiers"]["version"] == "3.0.2"
+    assert native["damask_env"]["executables"][0]["instances"][1]["command"] == (
+        "mpirun -n $MATFLOW_RUN_NUM_CORES DAMASK_grid"
+    )
+    assert {item["label"] for item in native["matlab_env"]["executables"]} == {
+        "run_mtex",
+        "compile_mtex",
+        "run_compiled_mtex",
+    }
+    assert native["vpsc_env"]["executables"][0]["label"] == "vpsc8"
+    assert native["cipher_env"]["executables"][0]["label"] == "cipher"
+    for name in ("openfoam_env", "dream_3D_env"):
+        uv = selections[name]["implementations"]["uv"]
+        assert uv["base_installation"]
+        assert "venv_path" not in yaml.safe_dump(uv)
     assert (
         selections["dream_3D_env"]["implementations"]["uv"]["base_installation"]
         == "damask-python-3.1.0"
@@ -205,7 +191,7 @@ def test_missing_native_recipe_is_rejected(repository):
         validate_site(repository / "sites/manchester-CSF3", repository)
 
 
-def test_csf3_damask_follows_lightform_native_mpi_recipe():
+def test_csf3_damask_uses_site_native_mpi_interface():
     recipe = next(
         item
         for item in yaml.safe_load(
@@ -213,12 +199,13 @@ def test_csf3_damask_follows_lightform_native_mpi_recipe():
         )
         if item["name"] == "damask_env"
     )
-    expected = yaml.safe_load(
-        (ROOT / "tests/fixtures/lightform-wiki/damask-CSF3.yaml").read_text()
-    )[0]
-    assert recipe.pop("doc")
-    assert recipe["specifiers"].pop("site") == "manchester-CSF3"
-    assert recipe == expected
+    assert recipe["specifiers"] == {"site": "manchester-CSF3", "version": "3.0.2"}
+    assert "module purge" in recipe["setup"]
+    assert (
+        "module use --append /mnt/eps01-rds/Fonseca-Lightform/shared/software/modulefiles"
+        in recipe["setup"]
+    )
+    assert "module load damask/3.0.2" in recipe["setup"]
     instances = recipe["executables"][0]["instances"]
     assert instances[0]["command"] == "DAMASK_grid"
     assert instances[1]["command"] == "mpirun -n $MATFLOW_RUN_NUM_CORES DAMASK_grid"
@@ -227,13 +214,9 @@ def test_csf3_damask_follows_lightform_native_mpi_recipe():
     assert "singularity" not in yaml.safe_dump(recipe)
 
 
-def test_csd3_damask_preserves_upstream_ib_launch_policy():
+def test_csd3_damask_uses_site_ib_launch_policy():
     site = ROOT / "sites/cambridge-CSD3"
-    expected = (
-        ROOT / "tests/fixtures/matflow-configs/environments/cambridge-CSD3-damask.yaml"
-    ).read_bytes()
-    recipe = yaml.safe_load(expected)[0]
-    assert yaml.safe_load((site / "installed-environments.yaml").read_bytes()) == [recipe]
+    recipe = yaml.safe_load((site / "installed-environments.yaml").read_bytes())[0]
     assert recipe["specifiers"] == {
         "site": "cambridge-CSD3",
         "version": "3.1.0",

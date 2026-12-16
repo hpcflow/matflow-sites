@@ -1,4 +1,3 @@
-# Migrated from matflow-configs; see README.md for the exact source commit.
 # Empty source-reset lists are omitted to preserve local customisations.
 invocation:
   environment_setup: null

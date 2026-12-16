@@ -1,4 +1,4 @@
-# DAMASK follows the pinned LightForm wiki; other interfaces retain matflow-configs definitions.
+# Native interfaces available on Manchester CSF3.
 - name: damask_env
   specifiers:
     site: manchester-CSF3
@@ -22,8 +22,7 @@
         start: 2
         stop: 168
         step: 1
-  doc: Native DAMASK 3.0.2 from the LightForm CSF3 module, following the LightForm
-    wiki.
+  doc: Native DAMASK 3.0.2 from the CSF3 module.
 - name: matlab_env
   doc: MATLAB R2021a with MTEX 6.1.1 toolbox
   specifiers:

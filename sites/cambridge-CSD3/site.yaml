@@ -14,8 +14,6 @@ notes:
 - Uses Slurm and Bash; account, partition and resource limits are user/site choices.
 - Provisioning and readiness checks run where setup is invoked, not automatically
   on compute nodes.
-- DAMASK follows the existing cambridge-CSD3-damask environment at matflow-configs
-  commit 5615fdb2d5ea74e82395cac9afec8bdeae9f5774.
 - 'Uses the existing DAMASK 3.1.0 InfiniBand SIF (build: ib), srun/PMIx and UCX_TLS=^posix;
   supply sif_path.'
 - The profile registers the site-provided SIF command; it does not pull or build the
