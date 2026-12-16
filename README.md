@@ -1,16 +1,24 @@
 # matflow-sites
 
+> [!WARNING]
+> **Work in progress.** The site profiles are drafts and have not been validated
+> on their clusters. They require development MatFlow with HPCFlow's site
+> catalogue overlay support ([`f9f699fd`](https://github.com/hpcflow/hpcflow/commit/f9f699fd2e9ca77292f7ca959f0e801c7ce97f73)
+> or later on the provisioning branch).
+
 Authoritative site-specific configuration and environment provisioning selections
 for MatFlow.
 
-| Site | Environments | Setup command (preview) | Maintainer |
+| Site | Environments | Setup command | Maintainer |
 | --- | --- | --- | --- |
-| ![Cambridge CSD3 badge](assets/cambridge-csd3.svg)<br>[Cambridge CSD3](sites/cambridge-CSD3/) | **Managed:** Python, DAMASK parser<br>**Site-provided:** DAMASK (InfiniBand SIF) | `matflow setup cambridge-CSD3 --profile build/cambridge-CSD3/cambridge-CSD3.yaml --var sif_path /path/to/damask.sif --dry-run` | [@aplowman](https://github.com/aplowman) |
-| ![Manchester CSF3 badge](assets/manchester-csf3.svg)<br>[Manchester CSF3](sites/manchester-CSF3/) | **Managed Python + site software:** OpenFOAM, DREAM.3D<br>**Site-provided:** DAMASK, MATLAB/MTEX, VPSC, CIPHER | `matflow setup manchester-CSF3 --profile build/manchester-CSF3/manchester-CSF3.yaml --dry-run` | [@aplowman](https://github.com/aplowman) |
+| ![Cambridge CSD3 badge](assets/cambridge-csd3.svg)<br>[Cambridge CSD3](sites/cambridge-CSD3/) | <ul><li>Python</li><li>DAMASK parser</li><li>DAMASK (InfiniBand SIF)</li></ul> | `matflow setup cambridge-CSD3 --profile build/cambridge-CSD3/cambridge-CSD3.yaml --var sif_path /path/to/damask.sif --root /shared/project/matflow-environments` | [@aplowman](https://github.com/aplowman) |
+| ![Manchester CSF3 badge](assets/manchester-csf3.svg)<br>[Manchester CSF3](sites/manchester-CSF3/) | <ul><li>OpenFOAM</li><li>DREAM.3D</li><li>DAMASK</li><li>MATLAB/MTEX</li><li>VPSC</li><li>CIPHER</li></ul> | `matflow setup manchester-CSF3 --profile build/manchester-CSF3/manchester-CSF3.yaml --root /shared/project/matflow-environments` | [@aplowman](https://github.com/aplowman) |
 
-Both profiles are draft. From this repository, first export the chosen site with
+From this repository, first export the chosen site with
 `python tools/export_profile.py SITE`, using the site ID from its setup command.
-Read the site prerequisites before removing `--dry-run` to apply the profile.
+Replace the example paths and check the site prerequisites before running setup.
+Add `--dry-run` to preview without changing your MatFlow configuration or
+installing software.
 
 ## Layout
 
@@ -93,6 +101,6 @@ Run the offline checks and a MatFlow setup dry run using a matching application.
 The schema version describes this repository's file format; it is independent of
 the application catalogue's schema version.
 
-## Publish this repository
+## Licence
 
-The repository is published under the Apache 2.0 licence.
+This repository is licensed under the [Apache 2.0 licence](LICENSE).
