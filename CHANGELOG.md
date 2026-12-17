@@ -3,6 +3,16 @@
 Releases use calendar versions, `vYYYY.MM.N`, where `N` counts releases within a
 month from zero. Each entry lists the environment changes per site.
 
+## v2026.12.3
+
+### Manchester CSF3 and Cambridge CSD3
+
+- Record the cluster as `site` metadata rather than as an environment specifier.
+  Software versions and executable definitions are unchanged.
+- Use MatFlow's `feat/environment-provisioning` branch at `967fcc7` or later,
+  with HPCFlow support for the new metadata. Existing registrations and selectors
+  using the `site` specifier are not migrated automatically.
+
 ## v2026.12.2
 
 ### Manchester CSF3
