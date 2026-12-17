@@ -5,8 +5,8 @@ environments:
     prefer:
     - uv
   damask_env:
+    site: cambridge-CSD3
     specifiers:
-      site: cambridge-CSD3
       version: 3.1.0
       build: ib
     prefer:

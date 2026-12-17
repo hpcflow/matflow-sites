@@ -1,7 +1,6 @@
 # Native interfaces available on Manchester CSF3.
 - name: damask_env
   specifiers:
-    site: manchester-CSF3
     version: 3.0.2
   setup: |
     module purge
@@ -26,7 +25,6 @@
 - name: matlab_env
   doc: MATLAB R2021a with MTEX 6.1.1 toolbox
   specifiers:
-    site: manchester-CSF3
     version: 6.1.1
   setup: |
     module purge
@@ -57,7 +55,6 @@
 - name: vpsc_env
   doc: VPSC 8
   specifiers:
-    site: manchester-CSF3
     version: |-
       8
   setup: |
@@ -72,7 +69,6 @@
 - name: cipher_env
   doc: CIPHER
   specifiers:
-    site: manchester-CSF3
     version: 2026-07
   setup: |
     module load cipher/cipher-2026-07

@@ -7,7 +7,8 @@ need to be chosen for the actual allocation.
 
 ## DAMASK launch policy
 
-It selects `site: cambridge-CSD3`, `version: "3.1.0"`, and `build: ib`.
+It records `site: cambridge-CSD3` as metadata and selects by `version: "3.1.0"` and
+`build: ib`.
 This is a site-specific InfiniBand SIF interface, not the generic OCI/container
 recipe previously used by this draft.
 

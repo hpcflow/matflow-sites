@@ -222,14 +222,17 @@ def test_missing_native_recipe_is_rejected(repository):
 
 
 def test_csf3_damask_uses_site_native_mpi_interface():
+    site = ROOT / "sites/manchester-CSF3"
     recipe = next(
         item
         for item in yaml.safe_load(
-            (ROOT / "sites/manchester-CSF3/installed-environments.yaml").read_text()
+            (site / "installed-environments.yaml").read_text()
         )
         if item["name"] == "damask_env"
     )
-    assert recipe["specifiers"] == {"site": "manchester-CSF3", "version": "3.0.2"}
+    assert recipe["specifiers"] == {"version": "3.0.2"}
+    selection = yaml.safe_load((site / "environments.yaml").read_bytes())
+    assert selection["environments"]["damask_env"]["site"] == "manchester-CSF3"
     assert "module purge" in recipe["setup"]
     assert (
         "module use --append /mnt/eps01-rds/Fonseca-Lightform/shared/software/modulefiles"
@@ -248,10 +251,11 @@ def test_csd3_damask_uses_site_ib_launch_policy():
     site = ROOT / "sites/cambridge-CSD3"
     recipe = yaml.safe_load((site / "installed-environments.yaml").read_bytes())[0]
     assert recipe["specifiers"] == {
-        "site": "cambridge-CSD3",
         "version": "3.1.0",
         "build": "ib",
     }
+    selection = yaml.safe_load((site / "environments.yaml").read_bytes())
+    assert selection["environments"]["damask_env"]["site"] == "cambridge-CSD3"
     assert "export UCX_TLS=^posix" in recipe["setup"]
     assert ". /etc/profile.d/modules.sh" in recipe["setup"]
     command = recipe["executables"][0]["instances"][0]["command"]
