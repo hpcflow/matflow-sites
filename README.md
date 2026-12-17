@@ -69,6 +69,25 @@ Environments available after setup:
 | VPSC | 8 |
 | CIPHER | 2026-07 |
 
+## Optional environments
+
+Site setup provisions or registers only the environments listed for that site.
+You can add the following environments separately with `matflow env provision`.
+Availability depends on the platform and any required software or container engine.
+
+| Environment | Not included by default | Example command |
+| --- | --- | --- |
+| Julia 1.13.4 | Both sites | `matflow env provision julia` |
+| Molly 1.0.1 (Julia 1.13.4) | Both sites | `matflow env provision molly` |
+| DREAM.3D 6.5.171 | CSD3 | `matflow env provision dream_3D --var dream3d_source /path/to/DREAM3D` |
+| MATLAB/MTEX | CSD3 | `matflow env provision matlab --var matlab_path /path/to/matlab --var mtex_path /path/to/mtex` |
+| DAMASK solver (3.1.0, 3.0.0-alpha7, 3.0.0-alpha3) | Built-in implementations are separate from both sites' DAMASK bindings | `matflow env provision damask --specifier version 3.1.0 --method apptainer` |
+| Legacy DAMASK parsers (3.0.0a7, 3.0.0a3) | Both sites | `matflow env provision damask_parse --specifier version 3.0.0a7` |
+
+See the [MatFlow environment catalogue guide](https://github.com/hpcflow/matflow/tree/feat/environment-provisioning/matflow/data/environments)
+for platform support and software prerequisites. To preview a command without
+installing or registering anything, add `--dry-run`.
+
 ## Layout
 
 ```text
