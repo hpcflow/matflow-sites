@@ -43,6 +43,10 @@ copied into this repository. DREAM.3D's Python base includes the DAMASK Python
 library as part of the existing tested parser lock; its module-provided native
 DREAM.3D executable is unchanged.
 
+The OpenFOAM setup sources the site-provided `foamDotFile` in a Bash conditional
+so intermediate nonzero statuses do not abort setup. A nonzero status from the
+sourced script itself still stops setup.
+
 ### DAMASK native module
 
 The native DAMASK module is loaded with:

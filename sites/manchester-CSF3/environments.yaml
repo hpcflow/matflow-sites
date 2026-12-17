@@ -50,7 +50,8 @@ environments:
         setup:
         - module purge
         - module load /mnt/eps01-rds/jf01-home01/shared/software/modulefiles/crystaldynamicsFoam/2506_nov2026
-        - source $foamDotFile
+        # The OpenFOAM bashrc tolerates internal nonzero statuses.
+        - source "$foamDotFile" || exit $?
         executables:
         - label: blockmesh
           instances:

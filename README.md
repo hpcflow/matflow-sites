@@ -130,7 +130,7 @@ in the setup result.
 To use a different release without upgrading MatFlow, override the profile directory:
 
 ```console
-matflow config set site_profiles_dir https://raw.githubusercontent.com/hpcflow/matflow-sites/v2026.12.1/sites
+matflow config set site_profiles_dir https://raw.githubusercontent.com/hpcflow/matflow-sites/v2026.12.2/sites
 ```
 
 The override applies to `matflow setup`; it does not change `remote_import_dir`.

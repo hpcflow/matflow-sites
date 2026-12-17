@@ -3,6 +3,16 @@
 Releases use calendar versions, `vYYYY.MM.N`, where `N` counts releases within a
 month from zero. Each entry lists the environment changes per site.
 
+## v2026.12.2
+
+### Manchester CSF3
+
+- Fix OpenFOAM setup under Bash `errexit`: source the site-provided startup script
+  in a conditional, tolerating its internal nonzero statuses while preserving a
+  nonzero status from the sourced script itself.
+- No environment selections changed. The profile remains a draft and has not
+  been validated on CSF3.
+
 ## v2026.12.1
 
 No environment selections changed. Both site metadata files now require
