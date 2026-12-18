@@ -64,18 +64,19 @@ DAMASK decomposes along z;
 choose a core count no greater than the number of z cells, preferably dividing it.
 The recipe imports a site-installed binary; it does not download or install DAMASK.
 Setup loads the module, runs `DAMASK_grid --help` and fails unless it reports
-DAMASK 3.0.2. The same check runs on `matflow go --check-envs`. It does not check
+DAMASK 3.0.2. The same check runs on `matflow go` (environment checks are on by
+default). It does not check
 MPI launch.
 
 The current CSF3 DAMASK build does not report its version correctly, so the check
 fails. If the installation otherwise works, pass
 `--warn-on-validation-failure damask` to `matflow setup`, `matflow env provision`
-or `matflow go --check-envs`. A version mismatch is then reported as a warning;
+or `matflow go`. A version mismatch is then reported as a warning;
 a failing command still fails. The option is not saved, so repeat it each time:
 
 ```console
 matflow setup manchester-CSF3 --warn-on-validation-failure damask
-matflow go workflow.yaml --check-envs --warn-on-validation-failure damask
+matflow go workflow.yaml --warn-on-validation-failure damask
 ```
 
 This option requires an HPCFlow release containing commit `69706d02`.

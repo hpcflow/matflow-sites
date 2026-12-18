@@ -43,7 +43,8 @@ manual Python environment path is needed.
 You must supply the existing, suitable InfiniBand SIF path. Registration does not
 build, pull, copy or checksum that image. Setup runs
 `singularity exec <sif_path> DAMASK_grid --help` on the setup host and fails unless
-the image reports DAMASK 3.1.0. The same check runs on `matflow go --check-envs`.
+the image reports DAMASK 3.1.0. The same check runs on `matflow go` (environment
+checks are on by default).
 A generic downloaded
 Docker image is not assumed compatible with this site's MPI/IB setup. The SIF
 must be readable under the same path from execution nodes.
