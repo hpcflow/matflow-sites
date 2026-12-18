@@ -67,6 +67,19 @@ Setup loads the module, runs `DAMASK_grid --help` and fails unless it reports
 DAMASK 3.0.2. The same check runs on `matflow go --check-envs`. It does not check
 MPI launch.
 
+The current CSF3 DAMASK build does not report its version correctly, so the check
+fails. If the installation otherwise works, pass
+`--warn-on-validation-failure damask` to `matflow setup`, `matflow env provision`
+or `matflow go --check-envs`. A version mismatch is then reported as a warning;
+a failing command still fails. The option is not saved, so repeat it each time:
+
+```console
+matflow setup manchester-CSF3 --warn-on-validation-failure damask
+matflow go workflow.yaml --check-envs --warn-on-validation-failure damask
+```
+
+This option requires an HPCFlow release containing commit `69706d02`.
+
 The other native-only recipes use the `import` implementation without checks:
 registration does not
 install or runtime-verify the software. UV verifies Python and its imports through
