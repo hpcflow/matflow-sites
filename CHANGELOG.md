@@ -3,7 +3,7 @@
 Releases use calendar versions, `vYYYY.MM.N`, where `N` counts releases within a
 month from zero. Each entry lists the environment changes per site.
 
-## Unreleased
+## v2026.12.4
 
 ### Manchester CSF3 and Cambridge CSD3
 
