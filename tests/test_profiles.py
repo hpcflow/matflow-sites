@@ -245,6 +245,9 @@ def test_csf3_damask_uses_site_native_mpi_interface():
     assert instances[1]["num_cores"] == {"start": 2, "stop": 168, "step": 1}
     assert recipe["setup"].splitlines()[0] == "module purge"
     assert "singularity" not in yaml.safe_dump(recipe)
+    assert selection["environments"]["damask_env"]["implementations"]["import"][
+        "check_commands"
+    ] == [{"argv": ["DAMASK_grid", "--help"], "validator": "damask-version"}]
 
 
 def test_csd3_damask_uses_site_ib_launch_policy():
@@ -268,6 +271,20 @@ def test_csd3_damask_uses_site_ib_launch_policy():
         "stop": 64,
         "step": 1,
     }
+    assert selection["environments"]["damask_env"]["implementations"]["import"][
+        "check_commands"
+    ] == [
+        {
+            "argv": [
+                "singularity",
+                "exec",
+                "<<var:sif_path>>",
+                "DAMASK_grid",
+                "--help",
+            ],
+            "validator": "damask-version",
+        }
+    ]
 
 
 def test_csd3_python_stacks_stay_managed_by_uv():

@@ -3,6 +3,16 @@
 Releases use calendar versions, `vYYYY.MM.N`, where `N` counts releases within a
 month from zero. Each entry lists the environment changes per site.
 
+## Unreleased
+
+### Manchester CSF3 and Cambridge CSD3
+
+- Check the DAMASK solver version during setup and `matflow go --check-envs`, using
+  MatFlow's `damask-version` validator on `DAMASK_grid --help`. Setup fails if the
+  reported version differs from the selected one (CSF3: 3.0.2; CSD3: 3.1.0).
+- Use MatFlow's `feat/environment-provisioning` branch at `3e9392f` or later. No
+  MatFlow release includes the validator yet, so the `requires` version is unchanged.
+
 ## v2026.12.3
 
 ### Manchester CSF3 and Cambridge CSD3

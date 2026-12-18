@@ -14,6 +14,9 @@ environments:
     implementations:
       import:
         source: installed-environments.yaml
+        check_commands:
+        - argv: [singularity, exec, "<<var:sif_path>>", DAMASK_grid, --help]
+          validator: damask-version
   damask_parse_env:
     specifiers:
       version: 3.1.0

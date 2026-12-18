@@ -41,7 +41,10 @@ built-in Python suite. Python versions and locks remain owned by MatFlow. No
 manual Python environment path is needed.
 
 You must supply the existing, suitable InfiniBand SIF path. Registration does not
-build, pull, copy, checksum or runtime-verify that image. A generic downloaded
+build, pull, copy or checksum that image. Setup runs
+`singularity exec <sif_path> DAMASK_grid --help` on the setup host and fails unless
+the image reports DAMASK 3.1.0. The same check runs on `matflow go --check-envs`.
+A generic downloaded
 Docker image is not assumed compatible with this site's MPI/IB setup. The SIF
 must be readable under the same path from execution nodes.
 
@@ -61,7 +64,8 @@ bindings require an explicit `--replace`.
 
 Before validation, confirm module versions, image provenance, allocation/account,
 rank placement and a small scheduled DAMASK workflow on CSD3. UV verifies Python;
-importing the native recipe does not verify Slurm, PMIx, InfiniBand or the image.
+the DAMASK version check runs the image serially without `srun`, so it does not
+verify Slurm, PMIx or InfiniBand.
 No site commands are run by the repository's offline tests. Record actual cluster
 validation in `site.yaml` before changing its status.
 

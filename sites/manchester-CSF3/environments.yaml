@@ -10,6 +10,9 @@ environments:
     implementations:
       import:
         source: installed-environments.yaml
+        check_commands:
+        - argv: [DAMASK_grid, --help]
+          validator: damask-version
   matlab_env:
     site: manchester-CSF3
     specifiers:

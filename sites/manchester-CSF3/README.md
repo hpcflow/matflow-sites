@@ -63,8 +63,12 @@ Anaconda modules, since inherited HDF5 libraries can conflict with the native bu
 DAMASK decomposes along z;
 choose a core count no greater than the number of z cells, preferably dividing it.
 The recipe imports a site-installed binary; it does not download or install DAMASK.
+Setup loads the module, runs `DAMASK_grid --help` and fails unless it reports
+DAMASK 3.0.2. The same check runs on `matflow go --check-envs`. It does not check
+MPI launch.
 
-The native-only recipes use the `import` implementation: registration does not
+The other native-only recipes use the `import` implementation without checks:
+registration does not
 install or runtime-verify the software. UV verifies Python and its imports through
 the module setup; it does not establish native solver or MPI availability. The
 native commands and modulefile paths are site-provided, including shared
